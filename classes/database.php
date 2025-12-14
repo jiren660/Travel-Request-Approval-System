@@ -3,20 +3,12 @@
 class Database
 {
 
-    private $host;
-    private $username;
-    private $password;
-    private $dbname;
+    private $host = "travelrequestapprovalsystem-travel-72uvpk";
+    private $username = "root";
+    private $password = "qb1ciuhwr3vk9f1v";
+    private $dbname = "travelrequestapprovalsystem";
 
     protected $conn;
-
-    public function __construct()
-    {
-        $this->host = getenv('DB_HOST') ?: "localhost";
-        $this->username = getenv('DB_USER') ?: "root";
-        $this->password = getenv('DB_PASSWORD') ?: "";
-        $this->dbname = getenv('DB_NAME') ?: "travelrequestapprovalsystem";
-    }
 
     public function connect()
     {
