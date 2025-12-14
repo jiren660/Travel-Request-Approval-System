@@ -1,4 +1,5 @@
 <?php
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -16,7 +17,8 @@ require '../phpmailer/src/SMTP.php';
  * @param string $message HTML message body
  * @return bool True if email sent successfully, false otherwise
  */
-function sendEmail($to, $toName, $subject, $message) {
+function sendEmail($to, $toName, $subject, $message)
+{
     $mail = new PHPMailer(true);
 
     try {

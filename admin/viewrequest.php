@@ -34,8 +34,8 @@ function sendEmail($to, $toName, $subject, $message)
     $mail->SMTPAuth = true;
     $mail->Username = 'apikey'; // your email
     $mail->Password = getenv('SENDGRID_API_KEY') ?: ''; //  app password
-    $mail->SMTPSecure = 'ssl';
-    $mail->Port = 465;
+    $mail->SMTPSecure = 'tls';
+    $mail->Port = 2525;
 
     $mail->setFrom('travelrequest.noreply@gmail.com', 'Travel Request Approval System');
     $mail->addAddress($to, $toName);
