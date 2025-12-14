@@ -5,7 +5,7 @@ class Database
 
     private $host = "travelrequestapprovalsystem-travel-72uvpk";
     private $username = "root";
-    private $password = "qb1ciuhwr3vk9f1v";
+    private $password = "4yjp5mkumdivfvnj";
     private $dbname = "travelrequestapprovalsystem";
 
     protected $conn;
