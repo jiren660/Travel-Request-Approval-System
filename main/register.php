@@ -162,8 +162,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: #ffffff;
             padding: 30px 50px;
             border-radius: 20px;
-            max-width: 900px;
-            width: 60%;
+            max-width: 1100px;
+            width: 90%;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             color: #4a0a0a;
             position: relative;

@@ -8,8 +8,8 @@ $user_id = $_SESSION["user_id"] ?? 1;
 $status = $_GET['status'] ?? 'pending';
 $search = $_GET['search'] ?? '';
 
-// ✅ PRO TIP: default sorting = latest travel date
-$sort = $_GET['sort'] ?? 'date_latest';
+// Default sorting = latest request date
+$sort = $_GET['sort'] ?? 'request_latest';
 
 // Get requests from database
 $requests = $travelObj->getRequestsByStatus($user_id, $status);
@@ -29,21 +29,30 @@ if (!empty($search)) {
 /* =======================
    SORTING LOGIC
 ======================= */
-if ($sort === 'date_latest') {
-    // Travel Date: latest first
-    usort($requests, fn($a, $b) => strtotime($b['start_date']) <=> strtotime($a['start_date']));
+switch($sort) {
+    case 'request_latest':
+        usort($requests, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
+        break;
 
-} elseif ($sort === 'date_oldest') {
-    // Travel Date: oldest first
-    usort($requests, fn($a, $b) => strtotime($a['start_date']) <=> strtotime($b['start_date']));
+    case 'request_oldest':
+        usort($requests, fn($a, $b) => strtotime($a['created_at']) <=> strtotime($b['created_at']));
+        break;
 
-} elseif ($sort === 'cost_high') {
-    // Total Cost: high → low
-    usort($requests, fn($a, $b) => $b['total_cost'] <=> $a['total_cost']);
+    case 'date_latest':
+        usort($requests, fn($a, $b) => strtotime($b['start_date']) <=> strtotime($a['start_date']));
+        break;
 
-} elseif ($sort === 'cost_low') {
-    // Total Cost: low → high
-    usort($requests, fn($a, $b) => $a['total_cost'] <=> $b['total_cost']);
+    case 'date_oldest':
+        usort($requests, fn($a, $b) => strtotime($a['start_date']) <=> strtotime($b['start_date']));
+        break;
+
+    case 'cost_high':
+        usort($requests, fn($a, $b) => $b['total_cost'] <=> $a['total_cost']);
+        break;
+
+    case 'cost_low':
+        usort($requests, fn($a, $b) => $a['total_cost'] <=> $b['total_cost']);
+        break;
 }
 
 /* =======================
@@ -67,7 +76,6 @@ ob_start();
     <!-- TOP BAR -->
     <form method="GET" class="topbar">
         <div class="searching">
-
             <input
                 type="text"
                 name="search"
@@ -77,18 +85,12 @@ ob_start();
             >
 
             <select name="sort" class="sort-select">
-                <option value="date_latest" <?= $sort=='date_latest'?'selected':'' ?>>
-                    Travel Date (Latest)
-                </option>
-                <option value="date_oldest" <?= $sort=='date_oldest'?'selected':'' ?>>
-                    Travel Date (Oldest)
-                </option>
-                <option value="cost_high" <?= $sort=='cost_high'?'selected':'' ?>>
-                    Total Cost (High → Low)
-                </option>
-                <option value="cost_low" <?= $sort=='cost_low'?'selected':'' ?>>
-                    Total Cost (Low → High)
-                </option>
+                <option value="request_latest" <?= $sort=='request_latest'?'selected':'' ?>>Request Date (Latest)</option>
+                <option value="request_oldest" <?= $sort=='request_oldest'?'selected':'' ?>>Request Date (Oldest)</option>
+                <option value="date_latest" <?= $sort=='date_latest'?'selected':'' ?>>Travel Date (Latest)</option>
+                <option value="date_oldest" <?= $sort=='date_oldest'?'selected':'' ?>>Travel Date (Oldest)</option>
+                <option value="cost_high" <?= $sort=='cost_high'?'selected':'' ?>>Total Cost (High → Low)</option>
+                <option value="cost_low" <?= $sort=='cost_low'?'selected':'' ?>>Total Cost (Low → High)</option>
             </select>
 
             <input type="hidden" name="status" value="<?= htmlspecialchars($status) ?>">
@@ -126,6 +128,9 @@ ob_start();
                         <div class="left-info">
                             <h2 class="subject"><?= htmlspecialchars($req['subject_name'] ?? 'No Subject') ?></h2>
                             <span class="destination"><?= htmlspecialchars($req['destination']) ?></span>
+                            <small class="date">
+                                Request Date: <?= date('M d, Y', strtotime($req['created_at'])) ?>
+                            </small>
                             <small class="date">
                                 Travel Start: <?= date('M d, Y', strtotime($req['start_date'])) ?>
                             </small>
