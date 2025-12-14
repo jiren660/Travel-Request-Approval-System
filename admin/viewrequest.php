@@ -244,10 +244,9 @@ $nextId = ($currentIndex !== false && $currentIndex < count($allIds) - 1) ? $all
       </p>
       <p class="text-gray-700 text-sm font-semibold mb-6">
         by
-        <a href="user.php?id=<?= htmlspecialchars($request['user_id']) ?>"
-          class="text-[#800000] hover:underline">
-          <?= htmlspecialchars($request['requester_username']) ?>
-        </a>
+      <p class="text-[#800000] hover:underline">
+        <?= htmlspecialchars($request['requester_username']) ?>
+      </p>
       </p>
 
       <div class="grid grid-cols-2 gap-4 text-gray-800">
