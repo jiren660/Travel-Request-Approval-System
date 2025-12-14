@@ -1,5 +1,5 @@
 <?php
-require_once "../classes/Database.php";
+require_once "../classes/database.php";
 
 $error = "";
 $message = "";
@@ -52,36 +52,80 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html>
+
 <head>
-<title>Reset Password</title>
-<style>
-body { font-family:Poppins,sans-serif; background:#650909; display:flex; justify-content:center; align-items:center; height:100vh; }
-.box { background:#fff; padding:30px; border-radius:12px; width:320px; }
-h2 { text-align:center; color:#5b0a0a; }
-input { width:100%; padding:10px; border-radius:20px; border:none; background:#e4e4e4; margin-bottom:10px; }
-button { width:100%; padding:10px; background:#5b0a0a; color:#fff; border:none; border-radius:20px; }
-.msg { color:green; font-size:13px; }
-.err { color:red; font-size:13px; }
-</style>
+    <title>Reset Password</title>
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background: #650909;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .box {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #5b0a0a;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            background: #e4e4e4;
+            margin-bottom: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #5b0a0a;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+        }
+
+        .msg {
+            color: green;
+            font-size: 13px;
+        }
+
+        .err {
+            color: red;
+            font-size: 13px;
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="box">
-    <h2>Reset Password</h2>
+    <div class="box">
+        <h2>Reset Password</h2>
 
-    <?php if ($message): ?>
-        <div class="msg"><?= $message ?></div>
-        <a href="../main/login.php">Back to Login</a>
-    <?php else: ?>
-        <?php if ($error): ?><div class="err"><?= $error ?></div><?php endif; ?>
+        <?php if ($message): ?>
+            <div class="msg"><?= $message ?></div>
+            <a href="../main/login.php">Back to Login</a>
+        <?php else: ?>
+            <?php if ($error): ?><div class="err"><?= $error ?></div><?php endif; ?>
 
-        <form method="POST">
-            <input type="password" name="password" placeholder="New password" required>
-            <input type="password" name="confirm" placeholder="Confirm password" required>
-            <button type="submit">Reset Password</button>
-        </form>
-    <?php endif; ?>
-</div>
+            <form method="POST">
+                <input type="password" name="password" placeholder="New password" required>
+                <input type="password" name="confirm" placeholder="Confirm password" required>
+                <button type="submit">Reset Password</button>
+            </form>
+        <?php endif; ?>
+    </div>
 
 </body>
+
 </html>

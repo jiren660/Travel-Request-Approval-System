@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . "/classes/Database.php";
+require_once __DIR__ . "/classes/database.php";
 
 if (!isset($_SESSION['user_id'])) exit;
 

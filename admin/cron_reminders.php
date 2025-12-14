@@ -1,6 +1,6 @@
 <?php
 require_once "../classes/Travel.php";
-require_once "../classes/Database.php";
+require_once "../classes/database.php";
 
 $travel = new Travel();
 $conn = (new Database())->connect();

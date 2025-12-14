@@ -8,26 +8,26 @@ header("Expires: 0");
 
 // Redirect if not logged in
 if (empty($_SESSION['user_role']) || empty($_SESSION['user_id'])) {
-    header("Location: ../main/login.php");
-    exit();
+  header("Location: ../main/login.php");
+  exit();
 }
 
 // Redirect admin to admin home
 if ($_SESSION['user_role'] !== 'user') {
-    header("Location: ../admin/admin.php");
-    exit();
+  header("Location: ../admin/admin.php");
+  exit();
 }
 
 // Logout logic
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout'])) {
-    session_unset();
-    session_destroy();
-    header("Location: ../main/login.php");
-    exit();
+  session_unset();
+  session_destroy();
+  header("Location: ../main/login.php");
+  exit();
 }
 
 // Fetch username dynamically from DB
-require_once "../classes/Database.php";
+require_once "../classes/database.php";
 $db = new Database();
 $conn = $db->connect();
 
@@ -43,9 +43,10 @@ $username = $user['full_name'] ?? 'User';
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Home - Travel Request Approval System</title>
   <link rel="stylesheet" href="../css/home.css">
   <style>
@@ -57,7 +58,7 @@ $username = $user['full_name'] ?? 'User';
       background-color: #ffffff;
       border: 1px solid #ddd;
       border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
       z-index: 100;
       width: 180px;
     }
@@ -103,11 +104,11 @@ $username = $user['full_name'] ?? 'User';
     }
 
     .buttons {
-    margin-bottom: 2rem;
-  }
-  
+      margin-bottom: 2rem;
+    }
   </style>
 </head>
+
 <body>
 
   <div class="sidebar" id="sidebar">
@@ -133,13 +134,13 @@ $username = $user['full_name'] ?? 'User';
     <header>
       <h1>Travel Request Approval System</h1>
 
-      
+
       <div class="profile-wrapper">
-                 <!-- Notification Icon -->
-    <?php include '../user/notification.php'; ?>
+        <!-- Notification Icon -->
+        <?php include '../user/notification.php'; ?>
 
         <div class="profile-icon" id="profileBtn">
-          
+
           <img src="../assets/user.png" alt="Profile" />
         </div>
         <!-- Dropdown Menu -->
@@ -150,7 +151,7 @@ $username = $user['full_name'] ?? 'User';
             <button type="submit" name="logout">Logout</button>
           </form>
         </div>
-        
+
       </div>
     </header>
 
@@ -186,4 +187,5 @@ $username = $user['full_name'] ?? 'User';
   </script>
 
 </body>
+
 </html>

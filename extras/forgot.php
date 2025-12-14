@@ -1,5 +1,5 @@
 <?php
-require_once "../classes/Database.php";
+require_once "../classes/database.php";
 require_once "../phpmailer/src/PHPMailer.php";
 require_once "../phpmailer/src/SMTP.php";
 require_once "../phpmailer/src/Exception.php";
@@ -74,30 +74,74 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html>
+
 <head>
-<title>Forgot Password</title>
-<style>
-body { font-family:Poppins,sans-serif; background:#650909; display:flex; justify-content:center; align-items:center; height:100vh; }
-.box { background:#fff; padding:30px; border-radius:12px; width:320px; }
-h2 { text-align:center; color:#5b0a0a; }
-input { width:100%; padding:10px; border-radius:20px; border:none; background:#e4e4e4; }
-button { width:100%; padding:10px; background:#5b0a0a; color:#fff; border:none; border-radius:20px; margin-top:15px; }
-.msg { color:green; font-size:13px; }
-.err { color:red; font-size:13px; }
-</style>
+    <title>Forgot Password</title>
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background: #650909;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .box {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #5b0a0a;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            background: #e4e4e4;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #5b0a0a;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+
+        .msg {
+            color: green;
+            font-size: 13px;
+        }
+
+        .err {
+            color: red;
+            font-size: 13px;
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="box">
-    <h2>Forgot Password</h2>
-    <?php if ($message): ?><div class="msg"><?= $message ?></div><?php endif; ?>
-    <?php if ($error): ?><div class="err"><?= $error ?></div><?php endif; ?>
+    <div class="box">
+        <h2>Forgot Password</h2>
+        <?php if ($message): ?><div class="msg"><?= $message ?></div><?php endif; ?>
+        <?php if ($error): ?><div class="err"><?= $error ?></div><?php endif; ?>
 
-    <form method="POST">
-        <input type="email" name="email" placeholder="Enter your email" required>
-        <button type="submit">Send Reset Link</button>
-    </form>
-</div>
+        <form method="POST">
+            <input type="email" name="email" placeholder="Enter your email" required>
+            <button type="submit">Send Reset Link</button>
+        </form>
+    </div>
 
 </body>
+
 </html>

@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once "../classes/Database.php";
+require_once "../classes/database.php";
 
 // Include PHPMailer
 use PHPMailer\PHPMailer\PHPMailer;
@@ -16,7 +16,8 @@ $feedback_type = "";
 /**
  * Send email function
  */
-function sendEmail($to, $toName, $subject, $message) {
+function sendEmail($to, $toName, $subject, $message)
+{
     $mail = new PHPMailer(true);
 
     try {
@@ -125,7 +126,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST = []; // clear form fields
                 $redirect = true;
             }
-
         } catch (PDOException $e) {
             if ($e->getCode() == 23000) {
                 $feedback = "Email or username already exists.";
@@ -140,234 +140,247 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register | Travel Request Approval System</title>
-<style>
-/* === Keep your full original CSS exactly as-is === */
-body {
-    font-family: "Poppins", sans-serif;
-    margin: 0;
-    padding: 0;
-    background: #650909;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Travel Request Approval System</title>
+    <style>
+        /* === Keep your full original CSS exactly as-is === */
+        body {
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #650909;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-.form-container {
-    background: #ffffff;
-    padding: 30px 50px;
-    border-radius: 20px;
-    max-width: 900px;
-    width: 60%;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    color: #4a0a0a;
-    position: relative;
-}
+        .form-container {
+            background: #ffffff;
+            padding: 30px 50px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 60%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            color: #4a0a0a;
+            position: relative;
+        }
 
-h1 {
-    font-weight: 600;
-    color: #5b0a0a;
-    margin-bottom: 30px;
-    text-align: left;
-}
+        h1 {
+            font-weight: 600;
+            color: #5b0a0a;
+            margin-bottom: 30px;
+            text-align: left;
+        }
 
-form {
-    display: flex;
-    gap: 40px;
-    flex-wrap: wrap;
-}
+        form {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
 
-.left-section,
-.right-section {
-    flex: 1;
-    min-width: 350px;
-}
+        .left-section,
+        .right-section {
+            flex: 1;
+            min-width: 350px;
+        }
 
-label {
-    font-weight: 500;
-    margin-top: 10px;
-    display: block;
-    color: #5b0a0a;
-}
+        label {
+            font-weight: 500;
+            margin-top: 10px;
+            display: block;
+            color: #5b0a0a;
+        }
 
-input[type="text"],
-input[type="email"],
-input[type="password"],
-select {
-    width: 100%;
-    padding: 10px 12px;
-    margin-top: 5px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 14px;
-    background-color: #fffaf9;
-}
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #fffaf9;
+        }
 
-input[type="submit"] {
-    width: 100%;
-    padding: 12px;
-    background-color: #800000;
-    color: #fff;
-    font-size: 15px;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    margin-top: 20px;
-    cursor: pointer;
-    transition: 0.3s;
-}
+        input[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #800000;
+            color: #fff;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
 
-input[type="submit"]:hover {
-    background-color: #a30000;
-}
+        input[type="submit"]:hover {
+            background-color: #a30000;
+        }
 
-.feedback {
-    text-align: center;
-    padding: 12px 20px;
-    border-radius: 20px;
-    font-weight: 600;
-    color: #fff;
-    display: none;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 999;
-}
-.feedback.success { background-color: #28a745; }
-.feedback.error { background-color: #dc3545; }
+        .feedback {
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #fff;
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 999;
+        }
 
-.login-link {
-    text-align: center;
-    font-size: 14px;
-    color: #5b0a0a;
-    margin-top: 20px;
-}
+        .feedback.success {
+            background-color: #28a745;
+        }
 
-.login-link a {
-    color: #800000;
-    font-weight: 600;
-    text-decoration: none;
-    transition: 0.3s;
-}
+        .feedback.error {
+            background-color: #dc3545;
+        }
 
-.login-link a:hover {
-    color: #a30000;
-}
+        .login-link {
+            text-align: center;
+            font-size: 14px;
+            color: #5b0a0a;
+            margin-top: 20px;
+        }
 
-@media (max-width: 768px){
-    form { flex-direction: column; gap: 20px; }
-}
-</style>
+        .login-link a {
+            color: #800000;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .login-link a:hover {
+            color: #a30000;
+        }
+
+        @media (max-width: 768px) {
+            form {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="form-container">
-    <h1>Create an Account</h1>
+    <div class="form-container">
+        <h1>Create an Account</h1>
 
-    <div id="feedback" class="feedback <?php echo $feedback_type; ?>" <?php if($feedback){echo 'style="display:block"';} ?>>
-        <?php echo $feedback; ?>
-    </div>
+        <div id="feedback" class="feedback <?php echo $feedback_type; ?>" <?php if ($feedback) {
+                                                                                echo 'style="display:block"';
+                                                                            } ?>>
+            <?php echo $feedback; ?>
+        </div>
 
-    <form id="registerForm" method="POST" action="">
-        <div class="left-section">
-            <label for="firstName">First Name</label>
-            <input type="text" id="firstName" name="firstName" required value="<?php echo $_POST['firstName'] ?? '' ?>">
+        <form id="registerForm" method="POST" action="">
+            <div class="left-section">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" required value="<?php echo $_POST['firstName'] ?? '' ?>">
 
-            <label for="middleName">Middle Name</label>
-            <input type="text" id="middleName" name="middleName" value="<?php echo $_POST['middleName'] ?? '' ?>">
+                <label for="middleName">Middle Name</label>
+                <input type="text" id="middleName" name="middleName" value="<?php echo $_POST['middleName'] ?? '' ?>">
 
-            <label for="lastName">Last Name</label>
-            <input type="text" id="lastName" name="lastName" required value="<?php echo $_POST['lastName'] ?? '' ?>">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" required value="<?php echo $_POST['lastName'] ?? '' ?>">
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required value="<?php echo $_POST['email'] ?? '' ?>">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required value="<?php echo $_POST['email'] ?? '' ?>">
 
-            <label for="department">Department</label>
-            <select id="department" name="department" required>
-                <option value="">Select Department</option>
-                <?php
-                // Load departments dynamically from new database
-                try {
-                    $db = new Database();
-                    $conn = $db->connect();
-                    $stmt = $conn->query("SELECT name FROM departments ORDER BY name");
-                    $departments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                    foreach ($departments as $dept) {
-                        $selected = ($_POST['department'] ?? '') === $dept['name'] ? 'selected' : '';
-                        echo "<option value=\"{$dept['name']}\" $selected>{$dept['name']}</option>";
+                <label for="department">Department</label>
+                <select id="department" name="department" required>
+                    <option value="">Select Department</option>
+                    <?php
+                    // Load departments dynamically from new database
+                    try {
+                        $db = new Database();
+                        $conn = $db->connect();
+                        $stmt = $conn->query("SELECT name FROM departments ORDER BY name");
+                        $departments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                        foreach ($departments as $dept) {
+                            $selected = ($_POST['department'] ?? '') === $dept['name'] ? 'selected' : '';
+                            echo "<option value=\"{$dept['name']}\" $selected>{$dept['name']}</option>";
+                        }
+                    } catch (Exception $e) {
+                        echo "<option value=''>Error loading departments</option>";
                     }
-                } catch (Exception $e) {
-                    echo "<option value=''>Error loading departments</option>";
-                }
-                ?>
-            </select>
+                    ?>
+                </select>
+            </div>
+
+            <div class="right-section">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required value="<?php echo $_POST['username'] ?? '' ?>">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+
+                <input type="submit" value="Register">
+            </div>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="login.php">Login here</a>
         </div>
-
-        <div class="right-section">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" required value="<?php echo $_POST['username'] ?? '' ?>">
-
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
-
-            <label for="confirmPassword">Confirm Password</label>
-            <input type="password" id="confirmPassword" name="confirmPassword" required>
-
-            <input type="submit" value="Register">
-        </div>
-    </form>
-
-    <div class="login-link">
-        Already have an account? <a href="login.php">Login here</a>
     </div>
-</div>
 
-<script>
-// Client-side validation
-document.getElementById('registerForm').addEventListener('submit', function(e){
-    const fields = ['firstName', 'lastName', 'email', 'username', 'password', 'confirmPassword', 'department'];
-    let feedbackText = '';
+    <script>
+        // Client-side validation
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const fields = ['firstName', 'lastName', 'email', 'username', 'password', 'confirmPassword', 'department'];
+            let feedbackText = '';
 
-    for (let id of fields) {
-        if (!document.getElementById(id).value.trim()) {
-            feedbackText = "Please fill all required fields.";
-            break;
-        }
-    }
+            for (let id of fields) {
+                if (!document.getElementById(id).value.trim()) {
+                    feedbackText = "Please fill all required fields.";
+                    break;
+                }
+            }
 
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const confirmPassword = document.getElementById('confirmPassword').value;
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
 
-    if (!feedbackText && !email.includes('@')) {
-        feedbackText = "Invalid email format.";
-    } else if (!feedbackText && password !== confirmPassword) {
-        feedbackText = "Passwords do not match.";
-    }
+            if (!feedbackText && !email.includes('@')) {
+                feedbackText = "Invalid email format.";
+            } else if (!feedbackText && password !== confirmPassword) {
+                feedbackText = "Passwords do not match.";
+            }
 
-    if (feedbackText) {
-        e.preventDefault();
-        const feedback = document.getElementById('feedback');
-        feedback.innerText = feedbackText;
-        feedback.className = 'feedback error';
-        feedback.style.display = 'block';
-        setTimeout(() => feedback.style.display = 'none', 3000);
-    }
-});
+            if (feedbackText) {
+                e.preventDefault();
+                const feedback = document.getElementById('feedback');
+                feedback.innerText = feedbackText;
+                feedback.className = 'feedback error';
+                feedback.style.display = 'block';
+                setTimeout(() => feedback.style.display = 'none', 3000);
+            }
+        });
 
-     // Redirect after successful registration
-<?php if(isset($redirect) && $redirect): ?>
-setTimeout(() => {
-    window.location.href = '../user/home.php';
-}, 3000); // 3 seconds delay
-<?php endif; ?>
-
-</script>
+        // Redirect after successful registration
+        <?php if (isset($redirect) && $redirect): ?>
+            setTimeout(() => {
+                window.location.href = '../user/home.php';
+            }, 3000); // 3 seconds delay
+        <?php endif; ?>
+    </script>
 
 </body>
+
 </html>
