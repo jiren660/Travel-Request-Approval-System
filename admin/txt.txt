@@ -1,0 +1,221 @@
+<?php
+session_start();
+
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+header("Expires: 0");
+
+if (empty($_SESSION['user_role'])) {
+    header("Location: ../main/login.php");
+    exit();
+}
+
+if ($_SESSION['user_role'] !== 'admin') {
+    header("Location: ../user/home.php");
+    exit();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout'])) {
+    session_unset();
+    session_destroy();
+    header("Location: ../main/login.php");
+    exit();
+}
+
+require_once "../classes/travel.php";
+$travelObj = new Travel();
+
+$reqCounts = $travelObj->getRequestsCountPerMonth();
+$statusCounts = $travelObj->getStatusCounts();
+
+$selectedYear = $_GET['year'] ?? date('Y');
+$selectedMonth = $_GET['month'] ?? '';
+$sortExpense = $_GET['sort_expense'] ?? '';
+
+$expenses = $travelObj->getApprovedExpenses($selectedYear, $selectedMonth, $sortExpense);
+$username = $_SESSION['user_name'] ?? 'Admin';
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="../css/home.css">
+
+<style>
+body { overflow: hidden; }
+
+/* Make main section scrollable */
+.content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+/* Card Style */
+.card {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+
+/* Table Scroll */
+.table-wrapper {
+  max-height: 350px;
+  overflow-y: auto;
+  border-radius: 10px;
+  border:1px solid #ddd;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  padding:10px;
+  border-bottom:1px solid #eee;
+}
+</style>
+
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="icon" id="menuBtn">
+    <img src="../assets/yumburger.png" />
+    <span class="text">Menu</span>
+  </div>
+  <div class="icon">
+    <img src="../assets/home1.png" />
+    <span class="text">Home</span>
+  </div>
+  <a href="admin-requests.php" class="icon">
+    <img src="../assets/view.png" />
+    <span class="text">Requests</span>
+  </a>
+</div>
+
+<div class="main">
+<header>
+  <h1>Admin | Travel Request System</h1>
+  <div class="profile-wrapper">
+    <div class="profile-icon" id="profileBtn">
+      <img src="../assets/user.png" />
+    </div>
+
+    <div class="dropdown-menu" id="dropdownMenu">
+      <a href="profile.php">View Profile</a>
+      <a href="cancelled_requests.php">Cancelled Requests</a>
+      <form method="POST"><button type="submit" name="logout">Logout</button></form>
+    </div>
+  </div>
+</header>
+
+<div class="content">
+
+<div style="display:flex; gap:20px; height:300px;">
+  <div class="card" style="flex:1;">
+    <h3>Requests Per Month</h3>
+    <canvas id="barChart"></canvas>
+  </div>
+  
+  <div class="card" style="width:350px;">
+    <h3>Status Breakdown</h3>
+    <canvas id="pieChart"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Approved Travel Expenses</h3>
+
+  <form method="GET" style="display:flex; gap:10px; margin-bottom:10px;">
+    <select name="year">
+      <?php for ($y = 2023; $y <= date('Y'); $y++): ?>
+        <option value="<?= $y ?>" <?= $selectedYear==$y?'selected':'' ?>><?= $y ?></option>
+      <?php endfor; ?>
+    </select>
+
+    <select name="month">
+      <option value="">All Months</option>
+      <?php for ($m = 1; $m <= 12; $m++): ?>
+        <option value="<?= $m ?>" <?= $selectedMonth==$m?'selected':'' ?>><?= date("F", mktime(0,0,0,$m,1)) ?></option>
+      <?php endfor; ?>
+    </select>
+
+    <select name="sort_expense">
+      <option value="">Sort Amount</option>
+      <option value="high" <?= $sortExpense=='high'?'selected':'' ?>>Highest First</option>
+      <option value="low" <?= $sortExpense=='low'?'selected':'' ?>>Lowest First</option>
+    </select>
+
+    <button class="apply-btn">Apply</button>
+  </form>
+
+  <div class="table-wrapper">
+  <table>
+    <tr><th>Subject</th><th>Expense Type</th><th>Amount</th><th>Date</th></tr>
+
+    <?php $total=0; foreach($expenses as $exp): $total+=$exp['amount']; ?>
+      <tr>
+        <td><?= $exp['subject'] ?></td>
+        <td><?= $exp['expense_type'] ?></td>
+        <td>₱<?= number_format($exp['amount'],2) ?></td>
+        <td><?= date('M d, Y', strtotime($exp['expense_date'])) ?></td>
+      </tr>
+    <?php endforeach; ?>
+  </table>
+  </div>
+
+  <h3 style="text-align:right;">Total: ₱<?= number_format($total,2) ?></h3>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Convert PHP arrays to JS
+const monthLabels = <?= json_encode(array_map(fn($r)=>date("M", mktime(0,0,0,$r["month"],1)), $reqCounts)) ?>;
+const monthValues = <?= json_encode(array_column($reqCounts, "total_requests")) ?>;
+
+const statusLabels = <?= json_encode(array_column($statusCounts, "status")) ?>;
+const statusValues = <?= json_encode(array_column($statusCounts, "total")) ?>;
+
+let barChartInstance = null, pieChartInstance = null;
+
+// BAR
+const ctxB = document.getElementById('barChart').getContext('2d');
+if(barChartInstance) barChartInstance.destroy();
+barChartInstance = new Chart(ctxB, {
+  type:'bar',
+  data:{ labels: monthLabels, datasets:[{ data:monthValues, backgroundColor:'#7b1113' }] },
+  options:{ responsive:true, maintainAspectRatio:false }
+});
+
+// PIE
+const ctxP = document.getElementById('pieChart').getContext('2d');
+if(pieChartInstance) pieChartInstance.destroy();
+pieChartInstance = new Chart(ctxP, {
+  type:'doughnut',
+  data:{ labels:statusLabels, datasets:[{ data:statusValues }] },
+  options:{ responsive:true, maintainAspectRatio:false }
+});
+
+</script>
+
+<script>
+const profileBtn=document.getElementById('profileBtn');
+const dropdownMenu=document.getElementById('dropdownMenu');
+profileBtn.onclick=()=> dropdownMenu.style.display = dropdownMenu.style.display==='block'?'none':'block';
+document.addEventListener('click',(e)=>{ if(!profileBtn.contains(e.target)) dropdownMenu.style.display='none';});
+</script>
+
+</body>
+</html>
