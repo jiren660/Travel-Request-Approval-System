@@ -7,7 +7,8 @@ require '../phpmailer/src/PHPMailer.php';
 require '../phpmailer/src/SMTP.php';
 
 /**
- * Sends an email using PHPMailer via Gmail SMTP.
+ * Sends an email using PHPMailer via SendGrid SMTP.
+ * SendGrid uses port 2525 which is not blocked by Digital Ocean.
  *
  * @param string $to Recipient email address
  * @param string $toName Recipient name (optional)
@@ -19,14 +20,14 @@ function sendEmail($to, $toName, $subject, $message) {
     $mail = new PHPMailer(true);
 
     try {
-        // SMTP settings
+        // SendGrid SMTP settings (port 2525 is NOT blocked by Digital Ocean)
         $mail->isSMTP();
-        $mail->Host = 'smtp.gmail.com';
+        $mail->Host = 'smtp.sendgrid.net';
         $mail->SMTPAuth = true;
-        $mail->Username = 'travelrequest.noreply@gmail.com'; //Gmail
-        $mail->Password = 'lwulpqozujbkrmtm'; //App Password
+        $mail->Username = 'apikey'; // This is always 'apikey' for SendGrid
+        $mail->Password = 'YOUR_SENDGRID_API_KEY'; // Replace with your SendGrid API key
         $mail->SMTPSecure = 'tls';
-        $mail->Port = 587;
+        $mail->Port = 2525; // Alternative ports: 25, 587, or 2525 (2525 recommended for Digital Ocean)
 
         // Sender
         $mail->setFrom('travelrequest.noreply@gmail.com', 'Travel Request Approval System');
