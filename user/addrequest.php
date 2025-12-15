@@ -62,7 +62,7 @@ function notifyAdmins($conn, $userId, $requestId)
     $stmtInsert->execute([
       ':user_id' => $admin['id'],
       ':message' => "New travel request submitted by {$user['username']}.",
-      ':link' => "admin/viewrequest.php?id={$requestId}"
+      ':link' => "/travel/admin/viewrequest.php?id={$requestId}"
     ]);
   }
 }
