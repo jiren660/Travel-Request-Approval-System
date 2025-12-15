@@ -261,9 +261,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     required>
             </div>
 
-            <div class="forgot">
+            <!-- <div class="forgot">
                 <a href="../extras/forgot.php">Forgot Password?</a>
-            </div>
+            </div> -->
 
             <button type="submit" class="btn-login">Login</button>
 

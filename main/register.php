@@ -23,12 +23,12 @@ function sendEmail($to, $toName, $subject, $message)
     try {
         // SMTP settings
         $mail->isSMTP();
-        $mail->Host = 'smtp.gmail.com';
+        $mail->Host = 'smtp.sendgrid.net';
         $mail->SMTPAuth = true;
-        $mail->Username = 'travelrequest.noreply@gmail.com'; // your Gmail
-        $mail->Password = 'lwulpqozujbkrmtm'; // your App Password
+        $mail->Username = 'apikey'; // your email
+        $mail->Password = getenv('SENDGRID_API_KEY') ?: ''; //  app password
         $mail->SMTPSecure = 'tls';
-        $mail->Port = 587;
+        $mail->Port = 2525;
 
         // Sender
         $mail->setFrom('travelrequest.noreply@gmail.com', 'Travel Request Approval System');
