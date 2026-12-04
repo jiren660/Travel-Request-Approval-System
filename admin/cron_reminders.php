@@ -1,5 +1,5 @@
 <?php
-require_once "../classes/Travel.php";
+require_once "../classes/travel.php";
 require_once "../classes/database.php";
 
 $travel = new Travel();

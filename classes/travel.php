@@ -196,7 +196,7 @@ public function cancelRequest($requestId, $remarks, $adminId) {
 
 
     public function getExpensesByRequestId($request_id) {
-    require_once "Database.php"; // make sure path is correct
+    require_once __DIR__ . "/database.php"; // make sure path is correct
     $db = new Database();
     $conn = $db->connect(); // get PDO connection
 
