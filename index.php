@@ -5,8 +5,11 @@ require_once 'classes/database.php';
 function isDatabaseImported($conn)
 {
     try {
+        if (Database::isDemoMode()) {
+            return true;
+        }
         $stmt = $conn->query("SHOW TABLES LIKE 'users'");
-        return $stmt->rowCount() > 0;
+        return $stmt->fetchColumn() !== false;
     } catch (PDOException $e) {
         return false;
     }
