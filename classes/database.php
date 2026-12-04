@@ -10,17 +10,32 @@ class Database
 
     protected $conn;
 
+    public static function isDemoMode(): bool
+    {
+        $demoFlag = getenv('DEMO_MODE');
+        if ($demoFlag !== false && in_array(strtolower($demoFlag), ['1', 'true', 'yes'], true)) {
+            return true;
+        }
+        return !getenv('DB_HOST') && !getenv('MYSQLHOST');
+    }
+
     public function __construct()
     {
-        $this->host = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: 'travelrequestapprovalsystem-travel-72uvpk');
+        $this->host = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '');
         $this->port = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306');
         $this->username = getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root');
-        $this->password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : '4yjp5mkumdivfvnj');
+        $this->password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : '');
         $this->dbname = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'travelrequestapprovalsystem');
     }
 
     public function connect()
     {
+        if (self::isDemoMode()) {
+            require_once __DIR__ . '/demo_database.php';
+            $this->conn = DemoDatabase::connect();
+            return $this->conn;
+        }
+
         try {
             $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

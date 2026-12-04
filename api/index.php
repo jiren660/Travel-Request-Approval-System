@@ -63,6 +63,16 @@ $_SERVER['PHP_SELF'] = '/' . $relativePath;
 
 chdir(dirname($targetFile));
 
+ob_start();
+register_shutdown_function(static function (): void {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    while (ob_get_level() > 0) {
+        ob_end_flush();
+    }
+});
+
 require_once $rootDir . '/classes/session_handler.php';
 registerDatabaseSessionHandler();
 

@@ -34,6 +34,9 @@ function sendEmail($to, $toName, $subject, $message)
     $mail->SMTPAuth = true;
     $mail->Username = 'apikey'; // your email
     $mail->Password = getenv('SENDGRID_API_KEY') ?: ''; //  app password
+    if ($mail->Password === '') {
+      return false;
+    }
     $mail->SMTPSecure = 'tls';
     $mail->Port = 2525;
 

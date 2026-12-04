@@ -3,8 +3,41 @@ session_start();
 require_once "../classes/database.php";
 
 $error = "";
+$isDemoMode = Database::isDemoMode();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isDemoMode && isset($_POST['demo_role'])) {
+    $demoRole = $_POST['demo_role'] === 'admin' ? 'admin' : 'user';
+    try {
+        $db = new Database();
+        $conn = $db->connect();
+        $stmt = $conn->prepare("
+            SELECT u.*, r.name AS role_name, d.name AS department_name
+            FROM users u
+            JOIN roles r ON u.role_id = r.id
+            LEFT JOIN departments d ON u.department_id = d.id
+            WHERE LOWER(r.name) = :role
+            ORDER BY u.id ASC
+            LIMIT 1
+        ");
+        $stmt->execute([':role' => $demoRole]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user) {
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_name'] = $user['first_name'] . ' ' . $user['last_name'];
+            $_SESSION['user_role'] = $user['role_name'];
+            $_SESSION['department_name'] = $user['department_name'];
+
+            header('Location: ' . ($demoRole === 'admin' ? '../admin/admin.php' : '../user/home.php'));
+            exit;
+        }
+    } catch (PDOException $e) {
+        $error = "Demo login error: " . $e->getMessage();
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['demo_role'])) {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
 
@@ -271,6 +304,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="register.php">Create an Account</a>
             </div>
         </form>
+
+        <?php if ($isDemoMode): ?>
+            <form method="POST" style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed #d1d5db;">
+                <div style="font-size: 12px; color: #6b7280; margin-bottom: 10px; text-align: center;">
+                    <strong>UI/UX Demo Mode</strong> (no external DB)
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" name="demo_role" value="admin" style="flex: 1; padding: 9px 10px; border: 1px solid #800000; border-radius: 6px; background: #fff5f5; color: #800000; font-weight: 600; font-size: 12px; cursor: pointer;">
+                        Demo Admin
+                    </button>
+                    <button type="submit" name="demo_role" value="user" style="flex: 1; padding: 9px 10px; border: 1px solid #374151; border-radius: 6px; background: #f9fafb; color: #111827; font-weight: 600; font-size: 12px; cursor: pointer;">
+                        Demo Employee
+                    </button>
+                </div>
+            </form>
+        <?php endif; ?>
     </div>
 
     <script>
